@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Posture Monitor — Live Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Computer Vision · Project Progress Demo</p>
+        <h1>Posture Monitor <span class="title-accent">/ Live</span></h1>
+        <p class="intro">Calibrate your usual sitting position, then see how the system responds to changes in posture.</p>
+      </div>
+      <div class="header-tag"><span class="online-dot"></span> Webcam-based prototype</div>
+    </header>
+
+    <div class="layout">
+      <section class="camera-card" aria-label="Camera preview and detected body keypoints">
+        <div class="camera-topline">
+          <span class="camera-label"><span class="camera-indicator"></span> LIVE CAMERA</span>
+          <span id="fps" class="muted">— FPS</span>
+        </div>
+        <div id="cameraStage" class="camera-stage">
+          <div class="camera-media">
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+          </div>
+          <div id="placeholder" class="camera-placeholder">
+            <div class="placeholder-icon">◎</div>
+            <strong>Camera is off</strong>
+            <span>Start the camera to see live pose landmarks.</span>
+          </div>
+          <div id="warningBanner" class="warning-banner" hidden>
+            <strong>Posture change detected</strong>
+            <span>Try returning to your calibrated position.</span>
+          </div>
+          <div id="cameraMessage" class="camera-message" hidden></div>
+        </div>
+        <div class="camera-footer">
+          <span><span class="legend-dot legend-head"></span> Head</span>
+          <span><span class="legend-dot legend-body"></span> Shoulders &amp; torso</span>
+          <span id="landmarksCount" class="right-footnote">0 landmarks</span>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Posture monitoring controls">
+        <div class="panel status-panel" id="statusPanel">
+          <div class="label-row"><span>POSTURE STATUS</span><span id="stateDot" class="state-dot"></span></div>
+          <h2 id="statusTitle" aria-live="polite">Not started</h2>
+          <p id="statusDescription">Start the camera, then calibrate your preferred posture.</p>
+          <div class="score-heading">
+            <span>Similarity to reference</span>
+            <strong id="scoreLabel">—</strong>
+          </div>
+          <div class="score-track"><div id="scoreFill" class="score-fill"></div></div>
+          <p id="timerText" class="timer-text">No posture reference saved</p>
+        </div>
+
+        <div class="panel">
+          <div class="label-row"><span>SETUP</span><span class="step-note">1 → 2</span></div>
+          <button id="startBtn" class="primary-btn">1. Start camera</button>
+          <button id="calibrateBtn" class="secondary-btn" disabled>2. Calibrate posture</button>
+          <p class="hint">Sit upright and face the camera when calibrating. You can recalibrate at any time.</p>
+        </div>
+
+        <div class="panel tuning-panel">
+          <div class="label-row"><span>DEMO SETTINGS</span></div>
+          <label for="delaySlider" class="setting-label">Time before warning <strong id="delayValue">2.0s</strong></label>
+          <input type="range" id="delaySlider" min="1" max="6" step="0.5" value="2" />
+          <label for="sensitivitySlider" class="setting-label">Detection sensitivity <strong id="sensitivityValue">Normal</strong></label>
+          <input type="range" id="sensitivitySlider" min="1" max="3" step="1" value="2" />
+          <div class="slider-ends"><span>More tolerant</span><span>More sensitive</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <p><strong>Current prototype:</strong> MediaPipe pose landmarks + our own calibrated geometric comparison and sustained-deviation warning.</p>
+      <p><strong>Next step:</strong> Incorporate and evaluate the 2024 ACM posture-classification method (ViTPose + MLP). This demo does not yet run that classifier.</p>
+      <p class="privacy-note">Video is processed in your browser. No footage is recorded or uploaded by this demo. An internet connection is needed to load MediaPipe and its model.</p>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
