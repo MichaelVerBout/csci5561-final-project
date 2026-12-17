@@ -4,6 +4,7 @@ Models:
     rtmo:<path.onnx>   one-stage RTMO (our export or the official one)
     topdown-s          YOLOX-tiny (416) + RTMPose-s (256x192), via rtmlib
     topdown-m          YOLOX-m (640)    + RTMPose-m (256x192), via rtmlib
+    topdown-x          YOLOX-x (640)    + RTMPose-x (384x288), via rtmlib
 
 Latency is wall-clock per image including pre- and post-processing, on
 this machine's CPU, excluding the first few warm-up images.
@@ -25,11 +26,15 @@ TOPDOWN_PRESETS = {
     'topdown-s': (RTMLIB + 'yolox_tiny_8xb8-300e_humanart-6f3252f9.zip',
                   (416, 416),
                   RTMLIB + 'rtmpose-s_simcc-body7_pt-body7_420e-256x192-'
-                  'acd4a1ef_20230504.zip'),
+                  'acd4a1ef_20230504.zip', (192, 256)),
     'topdown-m': (RTMLIB + 'yolox_m_8xb8-300e_humanart-c2c7a14a.zip',
                   (640, 640),
                   RTMLIB + 'rtmpose-m_simcc-body7_pt-body7_420e-256x192-'
-                  'e48f03d0_20230504.zip'),
+                  'e48f03d0_20230504.zip', (192, 256)),
+    'topdown-x': (RTMLIB + 'yolox_x_8xb8-300e_humanart-a39d44ed.zip',
+                  (640, 640),
+                  RTMLIB + 'rtmpose-x_simcc-body7_pt-body7_700e-384x288-'
+                  '71d7b7e9_20230629.zip', (288, 384)),
 }
 
 
@@ -39,10 +44,10 @@ class TopDown:
 
     def __init__(self, preset: str, threads=None):
         from rtmlib import YOLOX, RTMPose
-        det_url, det_size, pose_url = TOPDOWN_PRESETS[preset]
+        det_url, det_size, pose_url, pose_size = TOPDOWN_PRESETS[preset]
         self.det = YOLOX(det_url, model_input_size=det_size,
                          backend='onnxruntime', device='cpu')
-        self.pose = RTMPose(pose_url, model_input_size=(192, 256),
+        self.pose = RTMPose(pose_url, model_input_size=pose_size,
                             backend='onnxruntime', device='cpu')
 
     def __call__(self, img, mode='top1'):

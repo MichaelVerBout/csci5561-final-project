@@ -10,3 +10,4 @@ models/
 work_dirs/
 results/raw/
 data_tiny/
+web-demo/models/*.onnx

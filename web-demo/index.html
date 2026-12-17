@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Posture Monitor — RTMO + HPEEC</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Computer Vision · CSCI 5561 Final Project</p>
+        <h1>Posture Monitor <span class="title-accent">/ RTMO + HPEEC</span></h1>
+        <p class="intro">Single-person RTMO pose estimation and the HPEEC posture classifier, running entirely in your browser.</p>
+      </div>
+      <div class="header-tag"><span class="online-dot"></span> <span id="backendTag">Loading…</span></div>
+    </header>
+
+    <div class="layout">
+      <section class="camera-card" aria-label="Camera preview and detected body keypoints">
+        <div class="camera-topline">
+          <span class="camera-label"><span class="camera-indicator"></span> LIVE CAMERA</span>
+          <span id="fps" class="muted">— FPS</span>
+        </div>
+        <div id="cameraStage" class="camera-stage">
+          <div class="camera-media">
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+          </div>
+          <div id="placeholder" class="camera-placeholder">
+            <div class="placeholder-icon">◎</div>
+            <strong>Camera is off</strong>
+            <span>Start the camera to see live pose keypoints.</span>
+          </div>
+          <div id="warningBanner" class="warning-banner" hidden>
+            <strong>Posture looks incorrect</strong>
+            <span id="hintText">Try sitting upright with your forearms resting on the desk.</span>
+          </div>
+          <div id="cameraMessage" class="camera-message" hidden></div>
+        </div>
+        <div class="camera-footer">
+          <span><span class="legend-dot legend-head"></span> Head</span>
+          <span><span class="legend-dot legend-body"></span> Arms &amp; torso</span>
+          <span id="inferenceMs" class="right-footnote">— ms / frame</span>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Posture monitoring controls">
+        <div class="panel status-panel" id="statusPanel">
+          <div class="label-row"><span>POSTURE STATUS</span><span id="stateDot" class="state-dot"></span></div>
+          <h2 id="statusTitle" aria-live="polite">Not started</h2>
+          <p id="statusDescription">Start the camera and sit facing it.</p>
+          <div class="score-heading">
+            <span>Classifier: P(correct posture)</span>
+            <strong id="scoreLabel">—</strong>
+          </div>
+          <div class="score-track"><div id="scoreFill" class="score-fill"></div></div>
+          <p id="timerText" class="timer-text">Waiting for camera</p>
+        </div>
+
+        <div class="panel">
+          <div class="label-row"><span>SETUP</span></div>
+          <label for="modelSelect" class="setting-label">Pose model</label>
+          <select id="modelSelect" class="model-select"></select>
+          <button id="startBtn" class="primary-btn">Start camera</button>
+          <p class="hint">Switching models reloads the network (about 40 MB each, cached after the first load).</p>
+        </div>
+
+        <div class="panel tuning-panel">
+          <div class="label-row"><span>DEMO SETTINGS</span></div>
+          <label for="delaySlider" class="setting-label">Time before warning <strong id="delayValue">2.0s</strong></label>
+          <input type="range" id="delaySlider" min="0.5" max="6" step="0.5" value="2" />
+          <label for="thresholdSlider" class="setting-label">Warn below P(correct) <strong id="thresholdValue">0.50</strong></label>
+          <input type="range" id="thresholdSlider" min="0.1" max="0.9" step="0.05" value="0.5" />
+          <div class="slider-ends"><span>More tolerant</span><span>More sensitive</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <p><strong>Pose:</strong> RTMO (Lu et al., CVPR 2024), fine-tuned by us for single people at a 416-pixel input, via onnxruntime-web.</p>
+      <p><strong>Posture:</strong> our reimplementation of the HPEEC MLP (Dibenedetto et al., UMAP Adjunct 2024), trained on the authors' released keypoints. The hint names the joint farthest from their average correct posture.</p>
+      <p class="privacy-note">Video is processed in your browser; nothing is recorded or uploaded. An internet connection is needed to load onnxruntime-web.</p>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
