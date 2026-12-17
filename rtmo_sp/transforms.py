@@ -11,6 +11,44 @@ from mmpose.registry import TRANSFORMS
 L_SHOULDER, R_SHOULDER, L_HIP, R_HIP = 5, 6, 11, 12
 
 
+def desk_crop_window(kpts: np.ndarray, vis: np.ndarray, bbox: np.ndarray,
+                     img_w: int, img_h: int, cut: float, margin_left: float,
+                     margin_right: float, margin_top: float,
+                     min_crop_size: int = 32
+                     ) -> Optional[Tuple[int, int, int, int]]:
+    """Crop window (x1, y1, x2, y2) around one person, cut ``cut`` torso
+    lengths below the shoulders, or None if the person lacks visible
+    shoulders and hips."""
+    if not (vis[L_SHOULDER] and vis[R_SHOULDER]):
+        return None
+    hips = [i for i in (L_HIP, R_HIP) if vis[i]]
+    if not hips:
+        return None
+
+    shoulder_y = kpts[[L_SHOULDER, R_SHOULDER], 1].mean()
+    hip_y = kpts[hips, 1].mean()
+    torso = hip_y - shoulder_y
+    if torso <= 1:
+        return None
+
+    cut_y = shoulder_y + cut * torso
+    above = vis.astype(bool) & (kpts[:, 1] < cut_y)
+    if above.sum() < 3:
+        return None
+
+    px1, px2 = kpts[above, 0].min(), kpts[above, 0].max()
+    pw = max(px2 - px1, bbox[2] - bbox[0], 1.0)
+    top = min(kpts[above, 1].min(), bbox[1])
+
+    x1 = int(np.clip(px1 - margin_left * pw, 0, img_w - 1))
+    x2 = int(np.clip(px2 + margin_right * pw, x1 + 1, img_w))
+    y1 = int(np.clip(top - margin_top * torso, 0, img_h - 1))
+    y2 = int(np.clip(cut_y, y1 + 1, img_h))
+    if x2 - x1 < min_crop_size or y2 - y1 < min_crop_size:
+        return None
+    return x1, y1, x2, y2
+
+
 @TRANSFORMS.register_module()
 class DeskCrop(BaseTransform):
     """Crop the image around the largest person and cut it between the chest
@@ -55,39 +93,6 @@ class DeskCrop(BaseTransform):
                 np.random.uniform(*self.side_margin),
                 np.random.uniform(*self.top_margin))
 
-    def _crop_window(self, kpts: np.ndarray, vis: np.ndarray,
-                     bbox: np.ndarray, img_w: int, img_h: int,
-                     params) -> Optional[Tuple[int, int, int, int]]:
-        _, u, m_left, m_right, m_top = params
-        if not (vis[L_SHOULDER] and vis[R_SHOULDER]):
-            return None
-        hips = [i for i in (L_HIP, R_HIP) if vis[i]]
-        if not hips:
-            return None
-
-        shoulder_y = kpts[[L_SHOULDER, R_SHOULDER], 1].mean()
-        hip_y = kpts[hips, 1].mean()
-        torso = hip_y - shoulder_y
-        if torso <= 1:
-            return None
-
-        cut_y = shoulder_y + u * torso
-        above = vis.astype(bool) & (kpts[:, 1] < cut_y)
-        if above.sum() < 3:
-            return None
-
-        px1, px2 = kpts[above, 0].min(), kpts[above, 0].max()
-        pw = max(px2 - px1, bbox[2] - bbox[0], 1.0)
-        top = min(kpts[above, 1].min(), bbox[1])
-
-        x1 = int(np.clip(px1 - m_left * pw, 0, img_w - 1))
-        x2 = int(np.clip(px2 + m_right * pw, x1 + 1, img_w))
-        y1 = int(np.clip(top - m_top * torso, 0, img_h - 1))
-        y2 = int(np.clip(cut_y, y1 + 1, img_h))
-        if x2 - x1 < self.min_crop_size or y2 - y1 < self.min_crop_size:
-            return None
-        return x1, y1, x2, y2
-
     def transform(self, results: Dict) -> Dict:
         params = self._sample()
         if not params[0]:
@@ -103,8 +108,10 @@ class DeskCrop(BaseTransform):
 
         main = int(np.argmax((bboxes[:, 2] - bboxes[:, 0]) *
                              (bboxes[:, 3] - bboxes[:, 1])))
-        window = self._crop_window(kpts_all[main], vis2d[main], bboxes[main],
-                                   img_w, img_h, params)
+        _, cut, m_left, m_right, m_top = params
+        window = desk_crop_window(kpts_all[main], vis2d[main], bboxes[main],
+                                  img_w, img_h, cut, m_left, m_right, m_top,
+                                  self.min_crop_size)
         if window is None:
             return results
         x1, y1, x2, y2 = window
