@@ -1,0 +1,38 @@
+{
+  "machine": "arm64 arm",
+  "threads": "default",
+  "num_images": 40,
+  "rounds": 4,
+  "models": {
+    "rtmo:models/onnx/rtmo-s_body7_640.onnx": {
+      "median_ms": 142.76937500108033,
+      "p90_ms": 155.34111669840058,
+      "fps_at_median": 7.004303268767781
+    },
+    "rtmo:models/onnx/rtmo-s_body7_416.onnx": {
+      "median_ms": 66.78552099765511,
+      "p90_ms": 72.84947080916027,
+      "fps_at_median": 14.97330536711858
+    },
+    "rtmo:models/onnx/rtmo-s_body7_320.onnx": {
+      "median_ms": 42.681937498855405,
+      "p90_ms": 50.230487804219585,
+      "fps_at_median": 23.429114482603254
+    },
+    "rtmo:models/official/rtmo-t_8xb32-600e_body7-416x416-f48f75cb_20231219/end2end.onnx": {
+      "median_ms": 45.51441650255583,
+      "p90_ms": 57.07218719471712,
+      "fps_at_median": 21.971060530762724
+    },
+    "topdown-s": {
+      "median_ms": 67.96989549911814,
+      "p90_ms": 81.68600060162134,
+      "fps_at_median": 14.712395725442512
+    },
+    "topdown-m": {
+      "median_ms": 436.1285624981974,
+      "p90_ms": 486.0567046984215,
+      "fps_at_median": 2.2929018779964294
+    }
+  }
+}
