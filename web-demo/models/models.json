@@ -1,0 +1,26 @@
+[
+  {
+    "key": "rtmo-s_sp_416",
+    "label": "Fine-tuned RTMO-s, 416 (ours)",
+    "file": "models/rtmo-s_sp_416.onnx",
+    "size": 416
+  },
+  {
+    "key": "rtmo-s_416",
+    "label": "RTMO-s, 416 (released weights)",
+    "file": "models/rtmo-s_416.onnx",
+    "size": 416
+  },
+  {
+    "key": "rtmo-s_320",
+    "label": "RTMO-s, 320 (released weights)",
+    "file": "models/rtmo-s_320.onnx",
+    "size": 320
+  },
+  {
+    "key": "rtmo-s_640",
+    "label": "RTMO-s, 640 (released weights)",
+    "file": "models/rtmo-s_640.onnx",
+    "size": 640
+  }
+]
