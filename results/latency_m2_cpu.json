@@ -1,43 +1,63 @@
 {
   "machine": "arm64 arm",
   "threads": "default",
-  "num_images": 40,
-  "rounds": 4,
+  "num_images": 30,
+  "rounds": 3,
   "models": {
     "rtmo:models/onnx/rtmo-s_body7_640.onnx": {
-      "median_ms": 163.51195849711075,
-      "p90_ms": 249.9411461947602,
-      "fps_at_median": 6.115760640330596
+      "median_ms": 101.78541600180324,
+      "p90_ms": 128.63730420649517,
+      "fps_at_median": 9.824590194554826
     },
     "rtmo:models/onnx/rtmo-s_body7_416.onnx": {
-      "median_ms": 74.15354099794058,
-      "p90_ms": 107.27549170114796,
-      "fps_at_median": 13.485532673723192
-    },
-    "rtmo:models/onnx/rtmo-s_sp_416.onnx": {
-      "median_ms": 72.51174999692012,
-      "p90_ms": 91.39045419142347,
-      "fps_at_median": 13.790868377090254
+      "median_ms": 47.25920900818892,
+      "p90_ms": 143.09674641699553,
+      "fps_at_median": 21.159897107603374
     },
     "rtmo:models/onnx/rtmo-s_body7_320.onnx": {
-      "median_ms": 43.94160400988767,
-      "p90_ms": 53.82483330613468,
-      "fps_at_median": 22.75747603057416
+      "median_ms": 30.37545850384049,
+      "p90_ms": 72.71097049233505,
+      "fps_at_median": 32.92131375971052
     },
     "rtmo:models/official/rtmo-t_8xb32-600e_body7-416x416-f48f75cb_20231219/end2end.onnx": {
-      "median_ms": 50.118583501898684,
-      "p90_ms": 66.93807889532762,
-      "fps_at_median": 19.9526788294429
+      "median_ms": 31.720020997454412,
+      "p90_ms": 71.28300828044306,
+      "fps_at_median": 31.525830329060998
     },
     "topdown-s": {
-      "median_ms": 67.84510399302235,
-      "p90_ms": 93.5350214014761,
-      "fps_at_median": 14.73945710368204
+      "median_ms": 44.912833502166905,
+      "p90_ms": 57.32770840404555,
+      "fps_at_median": 22.265350948114932
     },
     "topdown-m": {
-      "median_ms": 453.503250493668,
-      "p90_ms": 535.5680119042518,
-      "fps_at_median": 2.2050558599336045
+      "median_ms": 303.61675001040567,
+      "p90_ms": 311.1646497010952,
+      "fps_at_median": 3.293625927969151
+    },
+    "rtmo:models/onnx/rtmo-s_sp_416.onnx": {
+      "median_ms": 47.0963124971604,
+      "p90_ms": 48.560424702009186,
+      "fps_at_median": 21.23308486328507
+    },
+    "rtmo:models/onnx/rtmo-s_sp_416_b64.onnx": {
+      "median_ms": 47.254187491489574,
+      "p90_ms": 48.55487859167624,
+      "fps_at_median": 21.162145686667426
+    },
+    "rtmo:models/onnx/rtmo-s_sp_416_nodesk.onnx": {
+      "median_ms": 47.28193749906495,
+      "p90_ms": 52.18939550686628,
+      "fps_at_median": 21.149725516636792
+    },
+    "rtmo:models/onnx/rtmo-s_sp_416_lr2e-5.onnx": {
+      "median_ms": 47.37706249579787,
+      "p90_ms": 52.03185000282249,
+      "fps_at_median": 21.10726050372362
+    },
+    "rtmo:models/onnx/rtmo-s_sp_320.onnx": {
+      "median_ms": 30.501208500936627,
+      "p90_ms": 31.321504394873045,
+      "fps_at_median": 32.78558618322589
     }
   }
 }

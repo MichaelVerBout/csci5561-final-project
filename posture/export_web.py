@@ -17,15 +17,21 @@ import torch
 
 from posture.hpeec import load_hpeec
 
+# First entry is the demo default: the 320 fine-tune, best desk-view AP
+# and lowest latency of the models we measured.
 WEB_MODELS = [
+    ('rtmo-s_sp_320', 'Fine-tuned RTMO-s, 320 (ours, default)',
+     'models/onnx/rtmo-s_sp_320.onnx', 320),
+    ('rtmo-s_sp_416_lr2e-5', 'Fine-tuned RTMO-s, 416, lr 2e-5 (ours)',
+     'models/onnx/rtmo-s_sp_416_lr2e-5.onnx', 416),
     ('rtmo-s_sp_416', 'Fine-tuned RTMO-s, 416 (ours)',
-     'models/onnx/rtmo-s_sp_416.onnx'),
-    ('rtmo-s_416', 'RTMO-s, 416 (released weights)',
-     'models/onnx/rtmo-s_body7_416.onnx'),
+     'models/onnx/rtmo-s_sp_416.onnx', 416),
     ('rtmo-s_320', 'RTMO-s, 320 (released weights)',
-     'models/onnx/rtmo-s_body7_320.onnx'),
+     'models/onnx/rtmo-s_body7_320.onnx', 320),
+    ('rtmo-s_416', 'RTMO-s, 416 (released weights)',
+     'models/onnx/rtmo-s_body7_416.onnx', 416),
     ('rtmo-s_640', 'RTMO-s, 640 (released weights)',
-     'models/onnx/rtmo-s_body7_640.onnx'),
+     'models/onnx/rtmo-s_body7_640.onnx', 640),
 ]
 JOINT_NAMES = ['nose', 'left eye', 'right eye', 'left ear', 'right ear',
                'neck', 'left shoulder', 'right shoulder', 'left elbow',
@@ -53,7 +59,7 @@ def main():
                    'mean_correct_yx': mean_correct.round(5).tolist()}, f)
 
     manifest = []
-    for key, label, src in WEB_MODELS:
+    for key, label, src, size in WEB_MODELS:
         if not os.path.exists(src):
             print(f'skipping {key}: {src} not found')
             continue
@@ -61,7 +67,7 @@ def main():
         shutil.copyfile(src, dst)
         manifest.append({'key': key, 'label': label,
                          'file': f'models/{key}.onnx',
-                         'size': int(key.split('_')[-1])})
+                         'size': size})
     with open(os.path.join(args.out_dir, 'models.json'), 'w') as f:
         json.dump(manifest, f, indent=2)
     print(f'wrote {len(manifest)} models and hpeec_mlp.json to '

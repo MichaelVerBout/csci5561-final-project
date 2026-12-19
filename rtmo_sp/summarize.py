@@ -17,7 +17,9 @@ RESULTS = 'results'
 FIG_DIR = os.path.join(RESULTS, 'figures')
 CUTS = [('cut050', 'mid-chest'), ('cut080', 'waist'), ('cut110', 'below hips')]
 ORDER = ['rtmo-s_body7_640', 'rtmo-s_body7_416', 'rtmo-s_body7_320',
-         'rtmo-t_body7_416', 'topdown-s', 'topdown-m']
+         'rtmo-t_body7_416', 'topdown-s', 'topdown-m',
+         'rtmo-s_sp_416', 'rtmo-s_sp_416_b64', 'rtmo-s_sp_416_nodesk',
+         'rtmo-s_sp_416_lr2e-5', 'rtmo-s_sp_320']
 
 
 def pretty(key: str) -> str:
@@ -34,7 +36,13 @@ def pretty(key: str) -> str:
     size, kind, px, tag = m.groups()
     name = f'RTMO-{size} {px}'
     if kind == 'sp':
-        return name + ' fine-tuned' + (f' [{tag}]' if tag else '') + ' (ours)'
+        labels = {
+            'b64': 'batch 64',
+            'nodesk': 'no desk-crop',
+            'lr2e-5': 'lr 2e-5',
+        }
+        extra = f', {labels.get(tag, tag)}' if tag else ''
+        return name + ' fine-tuned' + extra + ' (ours)'
     return name + ' (released)'
 
 
@@ -97,15 +105,18 @@ def main():
                        marker='*' if ours else 'o',
                        color='tab:red' if ours else
                        ('tab:gray' if k.startswith('topdown') else 'tab:blue'))
-            ax.annotate(pretty(k).replace(' (released)', ''),
-                        (lat[k], sp[k]['AP']), fontsize=7,
-                        xytext=(4, 3), textcoords='offset points')
+            ax.scatter([], [], s=40, marker='*' if '_sp_' in k else 'o',
+                       color='tab:red' if '_sp_' in k else
+                       ('tab:gray' if k.startswith('topdown') else 'tab:blue'),
+                       label=pretty(k).replace(' (released)', ''))
         ax.set_xscale('log')
-        ax.set_xlim(min(lat.values()) * 0.85, max(lat.values()) * 2.2)
+        ax.set_xlim(min(lat.values()) * 0.85, max(lat.values()) * 1.4)
         ax.set_xlabel('ms per frame on M2 CPU (log scale)')
         ax.set_ylabel('keypoint AP')
         ax.set_title('Single-person COCO val: accuracy vs. speed')
         ax.grid(alpha=0.3)
+        ax.legend(fontsize=6.5, loc='upper center', bbox_to_anchor=(0.5, -0.18),
+                  ncol=2)
         fig.tight_layout()
         fig.savefig(os.path.join(FIG_DIR, 'ap_vs_latency.png'), dpi=200)
         plt.close(fig)
@@ -136,14 +147,21 @@ def main():
 
         fig, ax = plt.subplots(figsize=(7.5, 4.6))
         width = 0.8 / len(keys)
-        others = iter(['tab:blue', 'tab:orange', 'tab:green', 'tab:purple',
-                       'tab:brown', 'tab:gray', 'tab:olive', 'tab:cyan'])
-        ours = iter(['tab:red', 'darkred', 'salmon', 'deeppink'])
+        others = ['tab:blue', 'tab:orange', 'tab:green', 'tab:purple',
+                  'tab:brown', 'tab:gray', 'tab:olive', 'tab:cyan']
+        ours = ['tab:red', 'darkred', 'salmon', 'deeppink', 'maroon']
+        oi = ui = 0
         for i, k in enumerate(keys):
             aps = [desk[t].get(k, {}).get('AP', 0) for t, _ in CUTS]
+            if '_sp_' in k:
+                color = ours[ui % len(ours)]
+                ui += 1
+            else:
+                color = others[oi % len(others)]
+                oi += 1
             ax.bar([c + i * width for c in range(len(CUTS))], aps, width,
                    label=pretty(k).replace(' (released)', ''),
-                   color=next(ours) if '_sp_' in k else next(others))
+                   color=color)
         ax.set_xticks([c + 0.4 - width / 2 for c in range(len(CUTS))])
         ax.set_xticklabels([f'cut at {n}' for _, n in CUTS])
         ax.set_ylabel('keypoint AP')

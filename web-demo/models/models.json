@@ -1,14 +1,20 @@
 [
   {
-    "key": "rtmo-s_sp_416",
-    "label": "Fine-tuned RTMO-s, 416 (ours)",
-    "file": "models/rtmo-s_sp_416.onnx",
+    "key": "rtmo-s_sp_320",
+    "label": "Fine-tuned RTMO-s, 320 (ours, default)",
+    "file": "models/rtmo-s_sp_320.onnx",
+    "size": 320
+  },
+  {
+    "key": "rtmo-s_sp_416_lr2e-5",
+    "label": "Fine-tuned RTMO-s, 416, lr 2e-5 (ours)",
+    "file": "models/rtmo-s_sp_416_lr2e-5.onnx",
     "size": 416
   },
   {
-    "key": "rtmo-s_416",
-    "label": "RTMO-s, 416 (released weights)",
-    "file": "models/rtmo-s_416.onnx",
+    "key": "rtmo-s_sp_416",
+    "label": "Fine-tuned RTMO-s, 416 (ours)",
+    "file": "models/rtmo-s_sp_416.onnx",
     "size": 416
   },
   {
@@ -16,6 +22,12 @@
     "label": "RTMO-s, 320 (released weights)",
     "file": "models/rtmo-s_320.onnx",
     "size": 320
+  },
+  {
+    "key": "rtmo-s_416",
+    "label": "RTMO-s, 416 (released weights)",
+    "file": "models/rtmo-s_416.onnx",
+    "size": 416
   },
   {
     "key": "rtmo-s_640",
